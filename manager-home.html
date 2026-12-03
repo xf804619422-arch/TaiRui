@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氧眠店长 · 工作台</title>
+<style>
+/* ============================================================
+   [SHARED-BASE] 共享设计系统（与全站一致）
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --pine:#0E3B34; --pine-2:#155248; --jade:#2E8C7B; --teal:#4FA99B; --mint:#8FD9CB; --oxy:#5ED0C3;
+  --mist:#F7F8F7; --mist-2:#ECEFED; --paper:#FFFFFF;
+  --ink:#14302A; --ink-2:#5E716A; --ink-3:#97A69F;
+  --gold:#C6A15B; --gold-2:#EAD3A0; --coral:#E0785C;
+  --line:#E2EAE4;
+  --r-xl:16px; --r-lg:12px; --r-md:10px; --r-sm:8px;
+  --sh-1:0 2px 10px rgba(14,59,52,.05),0 1px 2px rgba(14,59,52,.04);
+  --sh-2:0 14px 34px rgba(14,59,52,.14);
+  --ff-display:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --ff-body:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  --ff-num:"Palatino Linotype","Constantia","Cambria","Georgia",serif;
+}
+body{
+  font-family:var(--ff-body); color:var(--ink); background:#EFF2EF; min-height:100vh;
+  background-image:radial-gradient(1100px 500px at 12% -6%,rgba(94,208,195,.16),transparent 60%),
+                   radial-gradient(900px 520px at 92% 108%,rgba(198,161,91,.12),transparent 55%);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+img,svg{display:block}
+.stage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:28px 0}
+.phone{
+  width:375px;height:812px;background:#0B1D19;border-radius:56px;padding:9px;flex:none;position:relative;
+  box-shadow:0 30px 80px rgba(11,29,25,.38),0 4px 18px rgba(11,29,25,.22);
+}
+.screen{
+  position:relative;width:100%;height:100%;background:var(--mist);border-radius:47px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:21px;border-radius:11px;background:#0B1714;z-index:40}
+.statusbar{position:relative;z-index:35;display:flex;align-items:center;justify-content:space-between;padding:14px 26px 6px;font-size:13px;font-weight:600;color:var(--ink);flex:none}
+.statusbar .sb-time{font-family:var(--ff-num);letter-spacing:.3px}
+.statusbar .sb-icons{display:flex;align-items:center;gap:5px}
+.page{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:14px}
+.page::-webkit-scrollbar{display:none}
+.card{background:var(--paper);border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.toast{
+  position:absolute;left:50%;bottom:118px;transform:translateX(-50%) translateY(14px);z-index:90;
+  background:rgba(17,43,36,.94);color:#F2F7F4;font-size:13px;padding:11px 20px;border-radius:999px;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .24s ease-out,transform .24s ease-out;
+  max-width:82%;text-align:center;backdrop-filter:blur(6px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.doc-fab{
+  position:fixed;left:10px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(94,102,98,.72);color:#F4F7F5;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);
+  font-size:12px;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;min-width:40px;justify-content:center;
+  opacity:.6;transition:opacity .2s;letter-spacing:.5px;
+}
+.doc-fab:hover,.doc-fab:focus-visible{opacity:1;outline:none}
+.doc-fab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-fab{
+  position:fixed;left:calc(50% + 212px);top:20px;z-index:70;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(46,140,123,.88);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);
+  font-size:12px;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;min-width:40px;justify-content:center;
+  text-decoration:none;transition:transform .16s ease-out,filter .16s;letter-spacing:.5px;
+}
+.nav-fab:hover,.nav-fab:focus-visible{transform:translateY(-1px);filter:brightness(1.06);outline:none}
+.nav-fab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doc-mask{position:fixed;inset:0;background:rgba(10,20,17,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:95}
+.doc-mask.show{opacity:1;pointer-events:auto}
+.doc-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(88vw,430px);background:#FAFBF8;z-index:96;
+  transform:translateX(104%);transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.2);
+}
+.doc-drawer.open{transform:translateX(0)}
+.doc-drawer .doc-hd{padding:18px 20px 12px;border-bottom:1px solid var(--line);flex:none}
+.doc-drawer .doc-hd .row{display:flex;align-items:center;justify-content:space-between}
+.doc-drawer .doc-hd b{font-size:15px;color:var(--ink)}
+.doc-drawer .doc-hd .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.doc-drawer .doc-hd .x svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.doc-drawer .doc-copy{display:flex;gap:8px;padding:12px 20px 0;flex:none}
+.doc-drawer .doc-copy button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;padding:9px 0;border-radius:9px;cursor:pointer;transition:filter .15s}
+.doc-drawer .doc-copy button:hover{filter:brightness(.97)}
+.doc-drawer .doc-copy .c-md{background:#EAF2EC;border:1px solid #D3E4DA;color:var(--pine)}
+.doc-drawer .doc-copy .c-rt{background:#F3EEE2;border:1px solid #E4D8BC;color:#7A5E26}
+.doc-drawer .doc-copy svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doc-drawer .doc-bd{flex:1;overflow-y:auto;padding:14px 20px 28px;font-size:13px;color:var(--ink-2);line-height:1.75}
+.doc-drawer .doc-bd h1{font-size:19px;color:var(--ink);margin:8px 0 10px;font-family:var(--ff-display)}
+.doc-drawer .doc-bd h2{font-size:15px;color:var(--ink);margin:18px 0 8px;padding-left:9px;border-left:3px solid var(--jade)}
+.doc-drawer .doc-bd p{margin:8px 0}
+.doc-drawer .doc-bd blockquote{margin:10px 0;padding:8px 12px;background:#F1F5F1;border-radius:8px;color:var(--ink-2);font-size:12.5px}
+.doc-drawer .doc-bd .doc-empty{border:1px dashed #CBD8CF;border-radius:10px;padding:14px;text-align:center;color:var(--ink-3);font-size:12.5px;margin-top:6px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:20;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+@media (prefers-color-scheme:dark){
+  :root{--mist:#0E1D19;--mist-2:#162A24;--paper:#14251F;--ink:#E9F1ED;--ink-2:#A5B8AF;--ink-3:#6B8077;--line:#22382F}
+  body{background:#0A1512;background-image:none}
+  .doc-drawer{background:#101B17}
+  .doc-drawer .doc-copy .c-md{background:#1B2E27;border-color:#2A4038;color:var(--mint)}
+  .doc-drawer .doc-copy .c-rt{background:#2A2416;border-color:#4A3E22;color:var(--gold-2)}
+  .doc-drawer .doc-bd blockquote{background:#182822}
+  .grain{opacity:.08;mix-blend-mode:screen}
+}
+
+/* ============================================================
+   [MANAGER-CHROME] 门店店长端共享组件（其余店长页原样复制本块）
+   ============================================================ */
+.mg-head{position:relative;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#17584C,#0E3B34);border-radius:14px;margin:10px 18px 0;padding:14px;box-shadow:0 10px 24px rgba(14,59,52,.25);flex:none;cursor:pointer;color:#fff}
+.mg-ava{width:60px;height:60px;border-radius:12px;overflow:hidden;flex:none;background:linear-gradient(150deg,#EAD3A0,#C6A15B);display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-size:24px;font-weight:700;color:#4A3A17;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.mg-info{flex:1;min-width:0}
+.mg-name{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.mg-name .vip{display:inline-flex;align-items:center;font-size:9.5px;font-weight:600;color:#EAD3A0;background:rgba(234,211,160,.14);border:1px solid rgba(234,211,160,.4);border-radius:999px;padding:2.5px 7px;letter-spacing:.5px;flex:none}
+.mg-sub{font-size:11px;color:rgba(255,255,255,.72);margin-top:5px}
+.mg-score{flex:none;text-align:right;padding-left:6px}
+.mg-score span{display:block;font-size:9.5px;color:rgba(255,255,255,.65);letter-spacing:1.5px}
+.mg-score b{display:block;font-family:var(--ff-num);font-size:22px;font-weight:700;color:var(--gold-2);line-height:1.25}
+.mg-chev{width:14px;height:14px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 区块 */
+.mg-sec{margin:14px 18px 0}
+.mg-sec-hd{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 10px}
+.mg-sec-hd .t{font-family:var(--ff-display);font-size:16px;font-weight:700;letter-spacing:.5px}
+.mg-sec-hd .t small{display:block;font-family:var(--ff-body);font-size:10.5px;color:var(--ink-3);font-weight:400;margin-top:3px}
+.mg-sec-hd .more{font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:4px 2px}
+.mg-sec-hd .more svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mg-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-1)}
+/* KPI */
+.mg-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mg-stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh-1);cursor:pointer;transition:transform .15s ease-out}
+.mg-stat:active{transform:scale(.98)}
+.mg-stat .k{font-size:11px;color:var(--ink-3)}
+.mg-stat .v{font-family:var(--ff-num);font-size:21px;font-weight:700;color:var(--ink);margin-top:3px;letter-spacing:.3px}
+.mg-stat .v i{font-style:normal;font-family:var(--ff-body);font-size:11px;color:var(--ink-3);margin-left:2px;font-weight:400}
+.mg-stat .d{font-size:10px;color:var(--jade);margin-top:3px}
+.mg-stat.warn .v{color:var(--coral)}
+.mg-stat.warn .d{color:var(--coral)}
+.mg-stat.gold .v{color:#A8843A}
+.mg-stat.gold .d{color:#A8843A}
+/* 进度条 */
+.mg-bar{height:8px;border-radius:999px;background:var(--mist-2);overflow:hidden}
+.mg-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#EAD3A0,#C6A15B);transition:width .8s cubic-bezier(.3,.6,.2,1)}
+.mg-bar.green i{background:linear-gradient(90deg,#5ED0C3,#2E8C7B)}
+.mg-bar.coral i{background:linear-gradient(90deg,#F2A98F,#E0785C)}
+/* 快捷入口 */
+.mg-quick{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.mg-q{display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 4px;box-shadow:var(--sh-1);cursor:pointer;text-decoration:none}
+.mg-q:active{transform:scale(.97)}
+.mg-q .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.mg-q .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mg-q .ic.t1{background:#E7F2EE;color:#1F7A66}
+.mg-q .ic.t2{background:#F7EFDD;color:#A8843A}
+.mg-q .ic.t3{background:#E9F1F4;color:#3F6E84}
+.mg-q .ic.t4{background:#E3F2EC;color:#1F7A66}
+.mg-q span{font-size:11px;font-weight:600;color:var(--ink-2)}
+/* 列表行 */
+.mg-row{display:flex;align-items:center;gap:12px;padding:13px 14px;background:none;border:none;width:100%;text-align:left;cursor:pointer;font-family:inherit}
+.mg-row+.mg-row{border-top:1px solid var(--line)}
+.mg-row:active{background:#F4F8F5}
+.mg-row .tx{flex:1;min-width:0}
+.mg-row .tx b{font-size:13.5px;font-weight:600;display:block;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-row .tx span{font-size:11px;color:var(--ink-3);display:block;margin-top:3px}
+.mg-row .side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+/* 状态色 */
+.mgst{display:inline-flex;align-items:center;font-size:9.5px;font-weight:600;border-radius:999px;padding:2.5px 8px;white-space:nowrap}
+.mgst.wait{background:var(--mist-2);color:var(--ink-2)}
+.mgst.serving{background:#F7EFDD;color:#A8843A}
+.mgst.done{background:#E7F2EE;color:#1F7A66}
+.mgst.warn{background:#FBE9E3;color:#C45B3C}
+/* 底部导航 */
+.mg-tabbar{position:relative;z-index:34;flex:none;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:7px 2px calc(9px + env(safe-area-inset-bottom))}
+.mg-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:var(--ink-3);text-decoration:none;transition:color .18s;min-height:44px;justify-content:center}
+.mg-tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mg-tab.on{color:var(--jade);font-weight:600}
+.mg-tab:focus-visible{outline:2px solid var(--jade);outline-offset:2px;border-radius:10px}
+@media (prefers-color-scheme:dark){
+  .mgst.wait{background:#1E2A26;color:var(--ink-2)}
+  .mgst.serving{background:#2A2416;color:var(--gold-2)}
+  .mgst.done{background:#1B332B;color:var(--mint)}
+  .mgst.warn{background:#2E1D16;color:#E8A78C}
+}
+@media (max-width:520px){
+  .stage{padding:0;display:block}
+  .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .island{display:none}
+  .statusbar{padding:14px 22px 4px}
+  .doc-fab{left:10px;bottom:calc(88px + env(safe-area-inset-bottom))}
+  .nav-fab{left:auto;right:12px;top:54px}
+}
+
+/* ============================================================
+   [PAGE-MANAGER-HOME] 工作台专属样式
+   ============================================================ */
+.mg-goal{padding:14px}
+.mg-goal .gd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.mg-goal .gd b{font-size:13px;font-weight:600}
+.mg-goal .gd span{font-family:var(--ff-num);font-size:15px;font-weight:700;color:#A8843A}
+.mg-goal .note{font-size:10.5px;color:var(--ink-3);margin-top:7px}
+.mg-todo{display:flex;align-items:center;gap:12px;padding:13px 14px;background:none;border:none;width:100%;text-align:left;cursor:pointer;font-family:inherit}
+.mg-todo+.mg-todo{border-top:1px solid var(--line)}
+.mg-todo:active{background:#F4F8F5}
+.mg-todo .ic{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.mg-todo .ic.t1{background:#FBE9E3;color:#C45B3C}
+.mg-todo .ic.t2{background:#F7EFDD;color:#A8843A}
+.mg-todo .ic.t3{background:#E9F1F4;color:#3F6E84}
+.mg-todo .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mg-todo .tx{flex:1;min-width:0}
+.mg-todo .tx b{font-size:13px;font-weight:600;color:var(--ink);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-todo .tx span{font-size:10.5px;color:var(--ink-3);margin-top:3px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-todo .side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="grain"></div>
+
+      <!-- [SHARED-STATUSBAR] 状态栏 -->
+      <div class="statusbar">
+        <span class="sb-time">9:41</span>
+        <span class="sb-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path d="M1 4.2C2.2 3 3.6 2.4 5 2.4M5 2.4C6.4 2.4 7.8 3 9 4.2M5 2.4c-.3 0-.6 0-.9.1" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M3.4 6.6c.9-.7 1.9-1 2.9-1s2 .3 2.9 1" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M5.8 9c.4-.2.9-.2 1.3 0" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0.6" y="6" width="2.4" height="4.4" rx="0.6" fill="#14302A"/><rect x="4.6" y="4" width="2.4" height="6.4" rx="0.6" fill="#14302A"/><rect x="8.6" y="2" width="2.4" height="8.4" rx="0.6" fill="#14302A"/><rect x="12.6" y="0.4" width="2.4" height="10" rx="0.6" fill="#14302A" opacity=".35"/></svg>
+          <svg width="23" height="11" viewBox="0 0 23 11"><rect x="0.5" y="0.5" width="18.5" height="10" rx="3" fill="none" stroke="#14302A" stroke-width="1" opacity=".5"/><rect x="2" y="2" width="14.5" height="7" rx="1.6" fill="#14302A"/><path d="M21.4 4v3c1-.2 1.5-.8 1.5-1.5S22.4 4.2 21.4 4Z" fill="#14302A" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- 个人信息卡 -->
+      <header class="mg-head" id="mgHead" style="animation:rise .45s ease-out both" role="button" tabindex="0" aria-label="进入我的页面">
+        <span class="mg-ava" aria-hidden="true">顾</span>
+        <div class="mg-info">
+          <div class="mg-name">顾远山<span class="vip">门店店长</span></div>
+          <div class="mg-sub">西溪旗舰店 · 本月营收 ¥38.6 万</div>
+        </div>
+        <div class="mg-score"><span>好评率</span><b>98%</b></div>
+        <svg class="mg-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </header>
+
+      <!-- ================= 页面内容 ================= -->
+      <main class="page" id="page">
+        <!-- KPI 看板 -->
+        <section class="mg-sec" style="animation:rise .55s ease-out .05s both;margin-top:14px">
+          <div class="mg-stats">
+            <div class="mg-stat gold" id="stRev" role="button" tabindex="0">
+              <div class="k">本月营收</div>
+              <div class="v">¥38.6<i>万</i></div>
+              <div class="d">较上月 +8%</div>
+            </div>
+            <div class="mg-stat" id="stOrder" role="button" tabindex="0">
+              <div class="k">本月预约订单</div>
+              <div class="v">286<i>单</i></div>
+              <div class="d">今日 12 单</div>
+            </div>
+            <div class="mg-stat" id="stNewM" role="button" tabindex="0">
+              <div class="k">本月新增会员</div>
+              <div class="v">12<i>人</i></div>
+              <div class="d">目标 15 人</div>
+            </div>
+            <div class="mg-stat" id="stRenew" role="button" tabindex="0">
+              <div class="k">本月续费会员</div>
+              <div class="v">6<i>人</i></div>
+              <div class="d">续费率 86%</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 快捷入口 -->
+        <section class="mg-sec" style="animation:rise .55s ease-out .14s both">
+          <div class="mg-quick">
+            <a class="mg-q" href="./manager-stores.html">
+              <span class="ic t1"><svg viewBox="0 0 24 24"><path d="M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V9.5"/><path d="M9.5 20.5v-5h5v5"/><path d="M3 9.5 4.6 5h14.8L21 9.5Z"/></svg></span>门店管理
+            </a>
+            <a class="mg-q" href="./manager-data.html">
+              <span class="ic t2"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9"/><path d="M10 20V4h4v16"/><path d="M16 20v-7h4v7"/></svg></span>经营数据
+            </a>
+            <a class="mg-q" href="./manager-finance.html">
+              <span class="ic t3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 9.4c-.3-1.6-1.3-2.4-2.8-2.4-1.7 0-2.8 1-2.8 2.4 0 3.6 5.8 1.8 5.8 4.9 0 1.5-1.2 2.5-3 2.5-1.8 0-3-.9-3.2-2.6M12 6v12"/></svg></span>财务状况
+            </a>
+            <a class="mg-q" href="./manager-team.html">
+              <span class="ic t4"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.6 19c.9-3.4 2.9-5.2 5.4-5.2s4.5 1.8 5.4 5.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.4 14.6c2.2.4 3.7 1.9 4.4 4.4"/></svg></span>服务团队
+            </a>
+          </div>
+        </section>
+
+        <!-- 今日门店 -->
+        <section class="mg-sec" style="animation:rise .55s ease-out .18s both">
+          <div class="mg-sec-hd">
+            <span class="t">今日门店<small>西溪旗舰店 · 实时运营</small></span>
+            <span class="more" id="mvData">经营数据<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </div>
+          <div class="mg-card">
+            <button type="button" class="mg-row" data-toast="今日预约明细（演示）">
+              <span class="tx"><b>今日预约</b><span>12 单 · 待服务 5 · 服务中 2 · 已完成 4</span></span>
+              <span class="side"><span class="mgst serving">服务中 2</span></span>
+            </button>
+            <button type="button" class="mg-row" data-toast="在岗教练明细（演示）">
+              <span class="tx"><b>教练在岗</b><span>4 名教练 · 在岗 2 · 服务中 1 · 休假 1</span></span>
+              <span class="side"><span class="mgst done">出勤正常</span></span>
+            </button>
+            <button type="button" class="mg-row" data-toast="好评率明细（演示）">
+              <span class="tx"><b>门店好评率</b><span>本月 46 条评价 · 好评率 98%</span></span>
+              <span class="side"><span class="mgst done">98%</span></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 待办 -->
+        <section class="mg-sec" style="animation:rise .55s ease-out .22s both">
+          <div class="mg-sec-hd">
+            <span class="t">今日待办<small>店长需处理事项</small></span>
+          </div>
+          <div class="mg-card" id="todoList"></div>
+        </section>
+
+        <div class="foot-brand" style="text-align:center;font-size:10.5px;color:var(--ink-3);letter-spacing:2px;padding:22px 0 8px">— 氧眠店长端 · 让每一次呼吸都算数 <i style="font-style:normal;color:var(--jade)">◉</i> —</div>
+      </main>
+
+      <!-- 底部导航 -->
+      <nav class="mg-tabbar" aria-label="店长端导航">
+        <a class="mg-tab on" href="./manager-home.html" aria-current="page">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>工作台
+        </a>
+        <a class="mg-tab" href="./manager-stores.html">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V9.5"/><path d="M9.5 20.5v-5h5v5"/><path d="M3 9.5 4.6 5h14.8L21 9.5Z"/></svg>门店
+        </a>
+        <a class="mg-tab" href="./manager-data.html">
+          <svg viewBox="0 0 24 24"><path d="M4 20V11h4v9"/><path d="M10 20V4h4v16"/><path d="M16 20v-7h4v7"/></svg>经营
+        </a>
+        <a class="mg-tab" href="./manager-finance.html">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 9.4c-.3-1.6-1.3-2.4-2.8-2.4-1.7 0-2.8 1-2.8 2.4 0 3.6 5.8 1.8 5.8 4.9 0 1.5-1.2 2.5-3 2.5-1.8 0-3-.9-3.2-2.6M12 6v12"/></svg>财务
+        </a>
+        <a class="mg-tab" href="./manager-team.html">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.6 19c.9-3.4 2.9-5.2 5.4-5.2s4.5 1.8 5.4 5.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.4 14.6c2.2.4 3.7 1.9 4.4 4.4"/></svg>团队
+        </a>
+      </nav>
+
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- [SHARED-DOCMODULE] 需求文档模块（默认折叠） -->
+<button class="doc-fab" id="docFab" aria-label="打开需求文档">
+  <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>需求文档
+</button>
+<a class="nav-fab" href="./index.html" aria-label="返回原型导航">
+  <svg viewBox="0 0 24 24"><path d="M3 12h18M9 6l-6 6 6 6"/></svg>返回导航
+</a>
+<div class="doc-mask" id="docMask"></div>
+<aside class="doc-drawer" id="docDrawer" aria-label="需求文档面板">
+  <div class="doc-hd">
+    <div class="row"><b>需求文档 · 店长工作台</b>
+      <button class="x" id="docClose" aria-label="关闭需求文档"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="doc-copy">
+    <button class="c-md" id="btnCopyMD"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制 Markdown</button>
+    <button class="c-rt" id="btnCopyRT"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/></svg>复制富文本</button>
+  </div>
+  <div class="doc-bd" id="docBody"></div>
+</aside>
+
+<script>
+/* [SHARED-JS] 轻提示 + 需求文档抽屉 */
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show')},2200);
+}
+(function(){
+  var fab=document.getElementById('docFab'),drawer=document.getElementById('docDrawer'),
+      mask=document.getElementById('docMask'),close=document.getElementById('docClose');
+  function open(){drawer.classList.add('open');mask.classList.add('show')}
+  function shut(){drawer.classList.remove('open');mask.classList.remove('show')}
+  fab.addEventListener('click',open);mask.addEventListener('click',shut);close.addEventListener('click',shut);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
+  var md=[
+    '# 需求文档 · 店长工作台（待生成）',
+    '',
+    '> 本模块默认内置、默认折叠。为避免编造未经确认的需求，文档正文将在与您逐条确认字段、逻辑与流转后生成。',
+    '',
+    '## 已规划章节',
+    '',
+    '1. 页面概述（页面名称 / 核心目标）',
+    '2. 字段清单（字段名 / 类型 / 校验 / 默认值 / 示例 / 来源）',
+    '3. 数据来源（业务层面，从哪条路径带过来）',
+    '4. 功能与交互逻辑（含成功 / 失败分支）',
+    '5. 页面流转（进入 / 跳出 / 条件 / 参数）',
+    '6. 边界与状态（空态 / 加载 / 失败 / 无权限 / 断网 / 极端数据）'
+  ].join('\n');
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function render(md){
+    var html='',lines=md.split('\n');
+    for(var i=0;i<lines.length;i++){
+      var l=lines[i];
+      if(/^# /.test(l))html+='<h1>'+esc(l.slice(2))+'</h1>';
+      else if(/^## /.test(l))html+='<h2>'+esc(l.slice(3))+'</h2>';
+      else if(/^> /.test(l))html+='<blockquote>'+esc(l.slice(2))+'</blockquote>';
+      else html+='<p>'+esc(l)+'</p>';
+    }
+    html+='<div class="doc-empty">内容待确认后生成 · 在会话中发送「帮我在这个页面增加需求文档」即可开始</div>';
+    return html;
+  }
+  var rendered=render(md);
+  document.getElementById('docBody').innerHTML=rendered;
+  function copyMD(){
+    function done(){toast('已复制 Markdown')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(done).catch(fbMD)}else fbMD();
+    function fbMD(){var ta=document.createElement('textarea');ta.value=md;ta.style.position='fixed';ta.style.left='-9999px';
+      document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('复制失败，请手动选择文本')}ta.remove()}
+  }
+  function copyRT(){
+    var full='<div style="font-family:-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;font-size:14px;color:#14302A;line-height:1.75">'+rendered+'</div>';
+    function fbRT(){var d=document.createElement('div');d.contentEditable='true';d.innerHTML=full;
+      d.style.position='fixed';d.style.left='-9999px';document.body.appendChild(d);
+      var r=document.createRange();r.selectNodeContents(d);var s=getSelection();s.removeAllRanges();s.addRange(r);
+      try{document.execCommand('copy');toast('已复制富文本')}catch(e){toast('复制失败，请手动选择文本')}
+      s.removeAllRanges();d.remove()}
+    if(navigator.clipboard&&window.ClipboardItem){
+      try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([full],{type:'text/html'})})]).then(function(){toast('已复制富文本')}).catch(fbRT)}catch(e){fbRT()}
+    }else fbRT();
+  }
+  document.getElementById('btnCopyMD').addEventListener('click',copyMD);
+  document.getElementById('btnCopyRT').addEventListener('click',copyRT);
+})();
+
+/* [PAGE-MANAGER-HOME] 工作台交互 */
+var TODOS=[
+  {t:'续费提醒',txt:'2 名会员 7 天内到期，安排转化师跟进',n:'2',to:'manager-finance.html',
+   ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v4.6l3 1.8"/></svg>'},
+  {t:'差评回复',txt:'1 条差评待门店回复',n:'1',to:'manager-team.html',
+   ic:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.2 5.6 6 .4-4.6 3.9 1.5 5.9L12 16.3l-5.1 3.1 1.5-5.9L3.8 9.6l6-.4Z"/></svg>'},
+  {t:'排班复核',txt:'本周排班待店长确认',n:'1',to:'manager-team.html',
+   ic:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 2.8v4M16 2.8v4"/></svg>'}
+];
+function renderTodos(){
+  var h='';
+  for(var i=0;i<TODOS.length;i++){
+    var x=TODOS[i];
+    h+='<button type="button" class="mg-todo" data-to="'+x.to+'">'
+      +'<span class="ic t'+(i+1)+'">'+x.ic+'</span>'
+      +'<span class="tx"><b>'+x.t+'</b><span>'+x.txt+'</span></span>'
+      +'<span class="side"><span class="mgst warn">'+x.n+' 项</span></span></button>';
+  }
+  document.getElementById('todoList').innerHTML=h;
+}
+document.getElementById('mgHead').addEventListener('click',function(){location.href='./manager-me.html'});
+document.getElementById('mgHead').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();location.href='./manager-me.html'}
+});
+document.getElementById('todoList').addEventListener('click',function(e){
+  var r=e.target.closest('.mg-todo');
+  if(r){location.href=r.getAttribute('data-to')}
+});
+document.getElementById('mvData').addEventListener('click',function(){location.href='./manager-data.html'});
+document.getElementById('stRev').addEventListener('click',function(){location.href='./manager-finance.html'});
+document.getElementById('stOrder').addEventListener('click',function(){location.href='./manager-data.html'});
+document.getElementById('stNewM').addEventListener('click',function(){location.href='./manager-data.html'});
+document.getElementById('stRenew').addEventListener('click',function(){location.href='./manager-data.html'});
+document.querySelectorAll('.mg-row[data-toast]').forEach(function(r){
+  r.addEventListener('click',function(){toast(r.getAttribute('data-toast'))});
+});
+document.querySelectorAll('[role="button"]').forEach(function(el){
+  el.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}
+  });
+});
+setTimeout(function(){
+  document.querySelectorAll('.mg-goal .mg-bar i').forEach(function(el){el.style.width=el.getAttribute('data-w')+'%'});
+},260);
+renderTodos();
+</script>
+</body>
+</html>

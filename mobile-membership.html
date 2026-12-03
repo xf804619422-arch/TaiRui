@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氧眠生活 · 购买会员</title>
+<style>
+/* ============================================================
+   [SHARED-BASE] 共享设计系统（与全站一致）
+   设计语言：东方疗愈 × 深氧科技 / 松绿 · 玉青 · 氧气青 · 会员金
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --pine:#0E3B34; --pine-2:#155248; --jade:#2E8C7B; --teal:#4FA99B; --mint:#8FD9CB; --oxy:#5ED0C3;
+  --mist:#F7F8F7; --mist-2:#ECEFED; --paper:#FFFFFF;
+  --ink:#14302A; --ink-2:#5E716A; --ink-3:#97A69F;
+  --gold:#C6A15B; --gold-2:#EAD3A0; --coral:#E0785C;
+  --line:#E2EAE4;
+  --r-xl:16px; --r-lg:12px; --r-md:10px; --r-sm:8px;
+  --sh-1:0 2px 10px rgba(14,59,52,.05),0 1px 2px rgba(14,59,52,.04);
+  --sh-2:0 14px 34px rgba(14,59,52,.14);
+  --ff-display:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --ff-body:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  --ff-num:"Palatino Linotype","Constantia","Cambria","Georgia",serif;
+}
+body{
+  font-family:var(--ff-body); color:var(--ink); background:#EFF2EF; min-height:100vh;
+  background-image:radial-gradient(1100px 500px at 12% -6%,rgba(94,208,195,.16),transparent 60%),
+                   radial-gradient(900px 520px at 92% 108%,rgba(198,161,91,.12),transparent 55%);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+img,svg{display:block}
+.stage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:28px 0}
+.phone{
+  width:375px;height:812px;background:#0B1D19;border-radius:56px;padding:9px;flex:none;position:relative;
+  box-shadow:0 30px 80px rgba(11,29,25,.38),0 4px 18px rgba(11,29,25,.22);
+}
+.screen{
+  position:relative;width:100%;height:100%;background:var(--mist);border-radius:47px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:21px;border-radius:11px;background:#0B1714;z-index:40}
+.statusbar{position:relative;z-index:35;display:flex;align-items:center;justify-content:space-between;padding:14px 26px 6px;font-size:13px;font-weight:600;color:var(--ink);flex:none}
+.statusbar .sb-time{font-family:var(--ff-num);letter-spacing:.3px}
+.statusbar .sb-icons{display:flex;align-items:center;gap:5px}
+.page{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(128px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+.page::-webkit-scrollbar{display:none}
+.card{background:var(--paper);border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--jade);background:#E7F2EE;border:1px solid #D5E9E2;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;font-size:14px;font-weight:600;border-radius:999px;transition:transform .16s ease-out,box-shadow .2s,opacity .2s}
+.btn:active{transform:scale(.965)}
+.btn:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.btn-primary{background:linear-gradient(135deg,#17584C,#0E3B34);color:#fff;padding:13px 22px;box-shadow:0 8px 18px rgba(14,59,52,.25)}
+/* 轻提示 */
+.toast{
+  position:absolute;left:50%;bottom:118px;transform:translateX(-50%) translateY(14px);z-index:90;
+  background:rgba(17,43,36,.94);color:#F2F7F4;font-size:13px;padding:11px 20px;border-radius:999px;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .24s ease-out,transform .24s ease-out;
+  max-width:82%;text-align:center;backdrop-filter:blur(6px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 需求文档模块（默认折叠，轻量不抢镜） */
+.doc-fab{
+  position:fixed;left:10px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(94,102,98,.72);color:#F4F7F5;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);
+  font-size:12px;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;min-width:40px;justify-content:center;
+  opacity:.6;transition:opacity .2s;letter-spacing:.5px;
+}
+.doc-fab:hover,.doc-fab:focus-visible{opacity:1;outline:none}
+.doc-fab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-fab{
+  position:fixed;left:calc(50% + 212px);top:20px;z-index:70;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(46,140,123,.88);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);
+  font-size:12px;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;min-width:40px;justify-content:center;
+  text-decoration:none;transition:transform .16s ease-out,filter .16s;letter-spacing:.5px;
+}
+.nav-fab:hover,.nav-fab:focus-visible{transform:translateY(-1px);filter:brightness(1.06);outline:none}
+.nav-fab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:520px){.nav-fab{left:auto;right:12px;top:54px}}
+.doc-mask{position:fixed;inset:0;background:rgba(10,20,17,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:95}
+.doc-mask.show{opacity:1;pointer-events:auto}
+.doc-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(88vw,430px);background:#FAFBF8;z-index:96;
+  transform:translateX(104%);transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.2);
+}
+.doc-drawer.open{transform:translateX(0)}
+.doc-drawer .doc-hd{padding:18px 20px 12px;border-bottom:1px solid var(--line);flex:none}
+.doc-drawer .doc-hd .row{display:flex;align-items:center;justify-content:space-between}
+.doc-drawer .doc-hd b{font-size:15px;color:var(--ink)}
+.doc-drawer .doc-hd .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.doc-drawer .doc-hd .x svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.doc-drawer .doc-copy{display:flex;gap:8px;padding:12px 20px 0;flex:none}
+.doc-drawer .doc-copy button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;padding:9px 0;border-radius:9px;cursor:pointer;transition:filter .15s}
+.doc-drawer .doc-copy button:hover{filter:brightness(.97)}
+.doc-drawer .doc-copy button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.doc-drawer .doc-copy .c-md{background:#EAF2EC;border:1px solid #D3E4DA;color:var(--pine)}
+.doc-drawer .doc-copy .c-rt{background:#F3EEE2;border:1px solid #E4D8BC;color:#7A5E26}
+.doc-drawer .doc-copy svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doc-drawer .doc-bd{flex:1;overflow-y:auto;padding:14px 20px 28px;font-size:13px;color:var(--ink-2);line-height:1.75}
+.doc-drawer .doc-bd h1{font-size:19px;color:var(--ink);margin:8px 0 10px;font-family:var(--ff-display)}
+.doc-drawer .doc-bd h2{font-size:15px;color:var(--ink);margin:18px 0 8px;padding-left:9px;border-left:3px solid var(--jade)}
+.doc-drawer .doc-bd p{margin:8px 0}
+.doc-drawer .doc-bd blockquote{margin:10px 0;padding:8px 12px;background:#F1F5F1;border-radius:8px;color:var(--ink-2);font-size:12.5px}
+.doc-drawer .doc-bd .doc-empty{border:1px dashed #CBD8CF;border-radius:10px;padding:14px;text-align:center;color:var(--ink-3);font-size:12.5px;margin-top:6px}
+/* 动效与质感 */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:20;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+/* 深色模式 */
+@media (prefers-color-scheme:dark){
+  :root{--mist:#0E1D19;--mist-2:#162A24;--paper:#14251F;--ink:#E9F1ED;--ink-2:#A5B8AF;--ink-3:#6B8077;--line:#22382F}
+  body{background:#0A1512;background-image:none}
+  .chip{background:#1B332B;border-color:#2A4A3E;color:var(--mint)}
+  .doc-drawer{background:#101B17}
+  .doc-drawer .doc-copy .c-md{background:#1B2E27;border-color:#2A4038;color:var(--mint)}
+  .doc-drawer .doc-copy .c-rt{background:#2A2416;border-color:#4A3E22;color:var(--gold-2)}
+  .doc-drawer .doc-bd blockquote{background:#182822}
+  .grain{opacity:.08;mix-blend-mode:screen}
+}
+
+/* ============================================================
+   [PAGE-MEMBERSHIP] 购买会员页专属样式
+   ============================================================ */
+.ms-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 14px 10px;flex:none}
+.ms-back{width:36px;height:36px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-1);flex:none;cursor:pointer;transition:transform .16s}
+.ms-back:active{transform:scale(.92)}
+.ms-back:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.ms-back svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ms-title{font-size:15.5px;font-weight:700;letter-spacing:.5px;color:var(--ink)}
+.ms-capsule{width:78px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;gap:13px;flex:none;box-shadow:var(--sh-1)}
+.ms-capsule i{font-style:normal;font-size:12px;color:var(--ink-2);letter-spacing:1px;line-height:1}
+.ms-capsule b{font-size:11px;color:var(--ink-2);font-weight:400;line-height:1}
+/* 用户信息 */
+.ms-user{display:flex;align-items:center;gap:12px;padding:8px 20px 0}
+.ms-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;border:2px solid var(--paper);box-shadow:0 4px 12px rgba(14,59,52,.14);background:#A8E0D6}
+.ms-avatar svg{width:100%;height:100%}
+.ms-user-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ms-user-mid b{font-family:var(--ff-display);font-size:16px;font-weight:700;color:var(--ink);letter-spacing:.5px}
+.ms-user-mid span{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 会员卡横滑 */
+.ms-cards{display:flex;gap:12px;overflow-x:auto;padding:16px 18px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scroll-padding-left:18px;scroll-padding-right:18px}
+.ms-cards::-webkit-scrollbar{display:none}
+.ms-card{flex:none;width:300px;height:150px;border-radius:14px;position:relative;overflow:hidden;padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;scroll-snap-align:start;opacity:.86;transform:translateY(3px);transition:opacity .22s,transform .22s;cursor:pointer;box-shadow:0 10px 22px rgba(14,59,52,.2)}
+.ms-card.on{opacity:1;transform:translateY(0)}
+.ms-card.g30{background:linear-gradient(140deg,#2E8C7B,#1F6B58)}
+.ms-card.g60{background:linear-gradient(140deg,#17584C,#0E3B34)}
+.ms-card.g90{background:linear-gradient(140deg,#0E3B34,#0A211D);border:1px solid rgba(198,161,91,.42)}
+.ms-card::after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 66%);pointer-events:none}
+.ms-card:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+.ms-card-brand{position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;font-family:var(--ff-num);font-size:10.5px;letter-spacing:2.2px;color:rgba(255,246,230,.9)}
+.ms-card-brand svg{width:10px;height:10px;fill:var(--gold-2);stroke:none}
+.ms-card-badge{position:absolute;right:10px;top:10px;z-index:3;background:#F6E7C8;color:#6E5322;font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.2px;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+.ms-card-name{position:relative;z-index:2;font-size:17px;font-weight:700;letter-spacing:.4px}
+.ms-card-bot{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.ms-card-days{font-size:10.5px;color:rgba(233,244,240,.75)}
+.ms-card-price{font-family:var(--ff-num);font-size:24px;font-weight:600;letter-spacing:.5px;line-height:1}
+.ms-card-price i{font-style:normal;font-size:13px;margin-right:2px;opacity:.85}
+/* 尊享权益 */
+.ms-priv-hd{display:flex;align-items:center;justify-content:center;gap:10px;padding:22px 18px 12px}
+.ms-priv-hd .t{font-family:var(--ff-display);font-size:16px;font-weight:700;letter-spacing:2px;color:var(--ink);white-space:nowrap}
+.ms-priv-hd i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+.ms-priv-hd i:last-child{background:linear-gradient(90deg,var(--line),transparent)}
+.ms-priv-hd svg{width:14px;height:14px;fill:var(--gold);stroke:none;flex:none}
+/* 权益列表 */
+.ms-benefits{display:flex;flex-direction:column;gap:10px;padding:0 18px}
+.ms-benefit{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--sh-1)}
+.ms-benefit .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.ms-benefit .ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ms-benefit .ic.t1{background:#E3F2EC;color:#1F7A66}
+.ms-benefit .ic.t2{background:#F7EFDD;color:#A8843A}
+.ms-benefit .ic.t3{background:#FBE9E3;color:#C45B3C}
+.ms-benefit .ic.t4{background:#E9F1F4;color:#3F6E84}
+.ms-benefit .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ms-benefit .tx b{font-size:14px;font-weight:600;color:var(--ink)}
+.ms-benefit .tx span{font-size:11px;color:var(--ink-3);line-height:1.5}
+.ms-benefit .cnt{flex:none;font-family:var(--ff-num);font-size:15px;font-weight:700;color:var(--jade);letter-spacing:.3px;text-align:right}
+.ms-benefit .cnt i{font-style:normal;font-size:10px;color:var(--ink-3);margin-left:1px;font-family:var(--ff-body);font-weight:400}
+.ms-benefit .cnt.free{font-size:11.5px;font-family:var(--ff-body);letter-spacing:0;color:var(--jade)}
+.ms-note{text-align:center;font-size:10.5px;color:var(--ink-3);padding:16px 24px 0;line-height:1.7}
+.foot-brand{text-align:center;font-size:10.5px;color:var(--ink-3);letter-spacing:2px;padding:22px 0 8px}
+.foot-brand i{font-style:normal;color:var(--jade)}
+/* 底部购买栏 */
+.ms-cta-bar{position:absolute;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(247,248,247,0),rgba(247,248,247,.96) 40%)}
+.ms-cta{width:100%;height:50px;border:none;border-radius:999px;background:linear-gradient(135deg,#2E8C7B,#17584C);color:#fff;font-size:15px;font-weight:600;letter-spacing:1px;cursor:pointer;box-shadow:0 10px 24px rgba(23,88,76,.35);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .16s}
+.ms-cta:active{transform:scale(.98)}
+.ms-cta:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.ms-cta .p{font-family:var(--ff-num);font-size:17px;font-weight:700;letter-spacing:.5px}
+.ms-agree{text-align:center;font-size:10.5px;color:var(--ink-3);margin-top:8px}
+.ms-agree a{color:var(--jade)}
+@media (prefers-color-scheme:dark){
+  .ms-benefit .ic.t1{background:#1B332B;color:var(--mint)}
+  .ms-benefit .ic.t2{background:#2A2416;color:var(--gold-2)}
+  .ms-benefit .ic.t3{background:#2E1D16;color:#E8A78C}
+  .ms-benefit .ic.t4{background:#18282F;color:#9CC0CF}
+  .ms-cta-bar{background:linear-gradient(180deg,rgba(14,29,25,0),rgba(14,29,25,.96) 40%)}
+}
+@media (max-width:520px){
+  .stage{padding:0;display:block}
+  .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .island{display:none}
+  .statusbar{padding:14px 22px 4px}
+  .doc-fab{left:10px;bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="grain"></div>
+
+      <!-- [SHARED-STATUSBAR] 状态栏 -->
+      <div class="statusbar">
+        <span class="sb-time">9:41</span>
+        <span class="sb-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path d="M1 4.2C2.2 3 3.6 2.4 5 2.4M5 2.4C6.4 2.4 7.8 3 9 4.2M5 2.4c-.3 0-.6 0-.9.1" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M3.4 6.6c.9-.7 1.9-1 2.9-1s2 .3 2.9 1" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M5.8 9c.4-.2.9-.2 1.3 0" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0.6" y="6" width="2.4" height="4.4" rx="0.6" fill="#14302A"/><rect x="4.6" y="4" width="2.4" height="6.4" rx="0.6" fill="#14302A"/><rect x="8.6" y="2" width="2.4" height="8.4" rx="0.6" fill="#14302A"/><rect x="12.6" y="0.4" width="2.4" height="10" rx="0.6" fill="#14302A" opacity=".35"/></svg>
+          <svg width="23" height="11" viewBox="0 0 23 11"><rect x="0.5" y="0.5" width="18.5" height="10" rx="3" fill="none" stroke="#14302A" stroke-width="1" opacity=".5"/><rect x="2" y="2" width="14.5" height="7" rx="1.6" fill="#14302A"/><path d="M21.4 4v3c1-.2 1.5-.8 1.5-1.5S22.4 4.2 21.4 4Z" fill="#14302A" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- 顶部导航栏 -->
+      <div class="ms-nav" style="animation:rise .45s ease-out both">
+        <a class="ms-back" href="./mobile-home.html" aria-label="返回首页">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <b class="ms-title">购买会员</b>
+        <span class="ms-capsule" aria-hidden="true"><i>•••</i><b>◉</b></span>
+      </div>
+
+      <!-- ================= 页面内容 ================= -->
+      <main class="page" id="page">
+        <!-- 用户信息 -->
+        <div class="ms-user" style="animation:rise .5s ease-out both">
+          <span class="ms-avatar" aria-label="林小眠头像">
+            <svg viewBox="0 0 72 72" aria-hidden="true">
+              <defs>
+                <linearGradient id="avbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2F5F0"/><stop offset="1" stop-color="#A8E0D6"/></linearGradient>
+              </defs>
+              <circle cx="36" cy="36" r="36" fill="url(#avbg)"/>
+              <path d="M19.5 47 C19.5 24 25.5 13.5 36 13.5 C46.5 13.5 52.5 24 52.5 47 L52.5 56.5 C52.5 60 49.5 61.6 46.5 60.2 L44.4 59.4 L28 59.4 L25.5 60.2 C22.5 61.6 19.5 60 19.5 56.5 Z" fill="#3A2E28"/>
+              <path d="M13 72 C13 60 22 51.5 36 51.5 C50 51.5 59 60 59 72 Z" fill="#1F7A66"/>
+              <rect x="32.6" y="49" width="6.8" height="8" rx="3" fill="#F3C6A4"/>
+              <circle cx="22.6" cy="41" r="2.6" fill="#F3C6A4"/><circle cx="49.4" cy="41" r="2.6" fill="#F3C6A4"/>
+              <ellipse cx="36" cy="38" rx="12.8" ry="14.2" fill="#F7D2B2"/>
+              <path d="M23.5 33.5 C25.5 24 29 19.5 36 19.5 C43 19.5 46.5 24 48.5 33.5 C44 29.5 40 28.2 36 28.2 C32 28.2 28 29.5 23.5 33.5 Z" fill="#3A2E28"/>
+              <circle cx="31.5" cy="39.5" r="1.5" fill="#2E241D"/><circle cx="40.5" cy="39.5" r="1.5" fill="#2E241D"/>
+              <circle cx="27.5" cy="44.5" r="2.2" fill="#F2B79E" opacity=".75"/><circle cx="44.5" cy="44.5" r="2.2" fill="#F2B79E" opacity=".75"/>
+              <path d="M33.4 47.2 C34.6 49 37.4 49 38.6 47.2" stroke="#C4705B" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M26 22 C30 17 33 15.5 36 15.5" stroke="#5A4A40" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+            </svg>
+          </span>
+          <div class="ms-user-mid">
+            <b>林小眠</b>
+            <span>成为氧眠会员，畅享深氧私教与私享氧舱</span>
+          </div>
+        </div>
+
+        <!-- 会员卡横滑 -->
+        <div class="ms-cards" id="msCards" style="animation:rise .55s ease-out .08s both"></div>
+
+        <!-- 私人专属定制 -->
+        <div class="ms-priv-hd" style="animation:rise .55s ease-out .2s both">
+          <svg viewBox="0 0 24 24"><path d="M3.6 18.4 2.8 8.8 8 12.4l4-6.6 4 6.6 5.2-3.6-.8 9.6Z"/></svg>
+          <span class="t">私人专属定制</span>
+          <svg viewBox="0 0 24 24"><path d="M3.6 18.4 2.8 8.8 8 12.4l4-6.6 4 6.6 5.2-3.6-.8 9.6Z"/></svg>
+        </div>
+        <div class="ms-benefits" id="msBenefits"></div>
+
+        <div class="ms-note">服务次数与有效期以本页为准，超出部分可按门店价单独购买</div>
+
+        <div class="foot-brand">— 氧眠生活 · 让每一次呼吸都算数 <i>◉</i> —</div>
+      </main>
+
+      <!-- 底部购买栏 -->
+      <div class="ms-cta-bar">
+        <button type="button" class="ms-cta" id="msCta"><span class="p" id="msCtaPrice">¥1,280</span><span>购买会员卡</span></button>
+        <div class="ms-agree">购买会员卡代表接受<a href="javascript:void(0)" id="msAgree">《会员协议》</a></div>
+      </div>
+
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- [SHARED-DOCMODULE] 需求文档模块（默认折叠） -->
+<button class="doc-fab" id="docFab" aria-label="打开需求文档">
+  <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>需求文档
+</button>
+<a class="nav-fab" href="./index.html" aria-label="返回原型导航">
+  <svg viewBox="0 0 24 24"><path d="M3 12h18M9 6l-6 6 6 6"/></svg>返回导航
+</a>
+<div class="doc-mask" id="docMask"></div>
+<aside class="doc-drawer" id="docDrawer" aria-label="需求文档面板">
+  <div class="doc-hd">
+    <div class="row"><b>需求文档 · 购买会员</b>
+      <button class="x" id="docClose" aria-label="关闭需求文档"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="doc-copy">
+    <button class="c-md" id="btnCopyMD"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制 Markdown</button>
+    <button class="c-rt" id="btnCopyRT"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/></svg>复制富文本</button>
+  </div>
+  <div class="doc-bd" id="docBody"></div>
+</aside>
+
+<script>
+/* [SHARED-JS] 轻提示 + 需求文档抽屉 */
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show')},2200);
+}
+(function(){
+  var fab=document.getElementById('docFab'),drawer=document.getElementById('docDrawer'),
+      mask=document.getElementById('docMask'),close=document.getElementById('docClose');
+  function open(){drawer.classList.add('open');mask.classList.add('show')}
+  function shut(){drawer.classList.remove('open');mask.classList.remove('show')}
+  fab.addEventListener('click',open);mask.addEventListener('click',shut);close.addEventListener('click',shut);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
+  var md=[
+    '# 需求文档 · 购买会员（待生成）',
+    '',
+    '> 本模块默认内置、默认折叠。为避免编造未经确认的需求，文档正文将在与您逐条确认字段、逻辑与流转后生成。',
+    '',
+    '## 已规划章节',
+    '',
+    '1. 页面概述（页面名称 / 核心目标）',
+    '2. 字段清单（字段名 / 类型 / 校验 / 默认值 / 示例 / 来源）',
+    '3. 数据来源（业务层面，从哪条路径带过来）',
+    '4. 功能与交互逻辑（含成功 / 失败分支）',
+    '5. 页面流转（进入 / 跳出 / 条件 / 参数）',
+    '6. 边界与状态（空态 / 加载 / 失败 / 无权限 / 断网 / 极端数据）'
+  ].join('\n');
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function render(md){
+    var html='',lines=md.split('\n');
+    for(var i=0;i<lines.length;i++){
+      var l=lines[i];
+      if(/^# /.test(l))html+='<h1>'+esc(l.slice(2))+'</h1>';
+      else if(/^## /.test(l))html+='<h2>'+esc(l.slice(3))+'</h2>';
+      else if(/^> /.test(l))html+='<blockquote>'+esc(l.slice(2))+'</blockquote>';
+      else html+='<p>'+esc(l)+'</p>';
+    }
+    html+='<div class="doc-empty">内容待确认后生成 · 在会话中发送「帮我在这个页面增加需求文档」即可开始</div>';
+    return html;
+  }
+  var rendered=render(md);
+  document.getElementById('docBody').innerHTML=rendered;
+  function copyMD(){
+    function done(){toast('已复制 Markdown')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(done).catch(fbMD)}else fbMD();
+    function fbMD(){var ta=document.createElement('textarea');ta.value=md;ta.style.position='fixed';ta.style.left='-9999px';
+      document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('复制失败，请手动选择文本')}ta.remove()}
+  }
+  function copyRT(){
+    var full='<div style="font-family:-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;font-size:14px;color:#14302A;line-height:1.75">'+rendered+'</div>';
+    function fbRT(){var d=document.createElement('div');d.contentEditable='true';d.innerHTML=full;
+      d.style.position='fixed';d.style.left='-9999px';document.body.appendChild(d);
+      var r=document.createRange();r.selectNodeContents(d);var s=getSelection();s.removeAllRanges();s.addRange(r);
+      try{document.execCommand('copy');toast('已复制富文本')}catch(e){toast('复制失败，请手动选择文本')}
+      s.removeAllRanges();d.remove()}
+    if(navigator.clipboard&&window.ClipboardItem){
+      try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([full],{type:'text/html'})})]).then(function(){toast('已复制富文本')}).catch(fbRT)}catch(e){fbRT()}
+    }else fbRT();
+  }
+  document.getElementById('btnCopyMD').addEventListener('click',copyMD);
+  document.getElementById('btnCopyRT').addEventListener('click',copyRT);
+})();
+
+/* [PAGE-MEMBERSHIP] 会员档位数据与交互 */
+var TIERS=[
+  {name:'30天氧净重启焕活套餐',days:30,price:1280,badge:'私教低至 ¥320/次',grad:'g30',benefits:[
+    {t:'1对1 深氧私教',d:'训练规划师与教练团队为您服务',n:4,u:'次',i:'coach'},
+    {t:'深氧舱体验',d:'高浓度负氧 · 深眠修复',n:4,u:'次',i:'capsule'},
+    {t:'舒缓全阶课程',d:'呼吸 · 拉伸 · 冥想全阶跟进',n:2,u:'次',i:'course'},
+    {t:'生命原汤氧膳',d:'深氧慢炖 · 温养入眠',n:2,u:'次',i:'soup'},
+    {t:'山茶花瓷肌礼盒',d:'山茶花润养 · 到店领取',n:1,u:'份',i:'gift'}
+  ]},
+  {name:'60天氧净重塑进阶套餐',days:60,price:2280,badge:'私教低至 ¥228/次',grad:'g60',benefits:[
+    {t:'1对1 深氧私教',d:'训练规划师与教练团队为您服务',n:10,u:'次',i:'coach'},
+    {t:'深氧舱体验',d:'高浓度负氧 · 深眠修复',n:10,u:'次',i:'capsule'},
+    {t:'舒缓全阶课程',d:'呼吸 · 拉伸 · 冥想全阶跟进',n:6,u:'次',i:'course'},
+    {t:'生命原汤氧膳',d:'深氧慢炖 · 温养入眠',n:6,u:'次',i:'soup'},
+    {t:'私享茶席',d:'湖畔 / 云端茶席',n:2,u:'次',i:'cup'},
+    {t:'山茶花瓷肌礼盒',d:'山茶花润养 · 到店领取',n:1,u:'份',i:'gift'}
+  ]},
+  {name:'90天氧净重生蜕变套餐',days:90,price:3280,badge:'私教低至 ¥182/次',grad:'g90',benefits:[
+    {t:'1对1 深氧私教',d:'训练规划师与教练团队为您服务',n:18,u:'次',i:'coach'},
+    {t:'深氧舱体验',d:'高浓度负氧 · 深眠修复',n:18,u:'次',i:'capsule'},
+    {t:'舒缓全阶课程',d:'呼吸 · 拉伸 · 冥想全阶跟进',n:12,u:'次',i:'course'},
+    {t:'生命原汤氧膳',d:'深氧慢炖 · 温养入眠',n:12,u:'次',i:'soup'},
+    {t:'私享茶席',d:'湖畔 / 云端茶席',n:4,u:'次',i:'cup'},
+    {t:'香眠浴',d:'草本泡浴 · 助眠放松',n:2,u:'次',i:'drop'},
+    {t:'山茶花瓷肌礼盒',d:'山茶花润养 · 到店领取',n:2,u:'份',i:'gift'}
+  ]}
+];
+var ICONS={
+  coach:'<circle cx="12" cy="8.2" r="3.9"/><path d="M4.8 20.4c1.4-3.9 4-5.9 7.2-5.9s5.8 2 7.2 5.9"/>',
+  capsule:'<rect x="4" y="7.5" width="16" height="10" rx="5"/><circle cx="12" cy="12.5" r="3.4"/><path d="M7 19.5l-1.4 1.5M17 19.5l1.4 1.5"/>',
+  tongue:'<path d="M12 20.5c-4.2 0-6.5-2.7-6.5-6V9.5C5.5 6.7 7.3 4.5 9.6 4.5h4.8c2.3 0 4.1 2.2 4.1 5v5c0 3.3-2.3 6-6.5 6Z"/><path d="M12 9v7"/>',
+  report:'<path d="M6 3.5h8.5L19 8v12.5H6Z"/><path d="M14.5 3.5V8H19"/><path d="M9 15.5l2-2 1.8 1.4 2.4-3"/>',
+  breath:'<path d="M3 9c3-2.4 6-2.4 9 0s6 2.4 9 0"/><path d="M3 15c3-2.4 6-2.4 9 0s6 2.4 9 0"/>',
+  cup:'<path d="M5 9h11v4.5a5.5 5.5 0 0 1-5.5 5.5A5.5 5.5 0 0 1 5 13.5V9Z"/><path d="M16 10.5h2.2a2.5 2.5 0 0 1 0 5H16"/><path d="M6.5 21h9"/>',
+  drop:'<path d="M12 3.5C15 8 17.5 11 17.5 14a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10.5Z"/>',
+  soup:'<path d="M5.5 11.5h13a6.5 6.5 0 0 1-13 0Z"/><path d="M8.6 8.6c0-1.1 1-1.3 1-2.4M12 8.6c0-1.1 1-1.3 1-2.4M15.4 8.6c0-1.1 1-1.3 1-2.4"/>',
+  course:'<rect x="3.8" y="4.8" width="16.4" height="14.4" rx="2.6"/><path d="M10.2 9.2l4.8 2.8-4.8 2.8Z"/>',
+  gift:'<rect x="4" y="9.6" width="16" height="10.4" rx="1.6"/><path d="M3.2 9.6h17.6M12 9.6v10.4"/><path d="M12 9.6c-1.5-2.6-3.8-3.2-4.7-1.9-.8 1.2 1.2 2.2 4.7 1.9ZM12 9.6c1.5-2.6 3.8-3.2 4.7-1.9.8 1.2-1.2 2.2-4.7 1.9Z"/>'
+};
+var active=0;
+var CARD_W=312; /* 卡宽 300 + 间距 12 */
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function renderBenefits(){
+  var b=TIERS[active].benefits,h='';
+  for(var k=0;k<b.length;k++){
+    var x=b[k];
+    h+='<div class="ms-benefit"><span class="ic t'+((k%4)+1)+'"><svg viewBox="0 0 24 24">'+(ICONS[x.i]||'')+'</svg></span>'
+      +'<div class="tx"><b>'+x.t+'</b><span>'+x.d+'</span></div>'
+      +(x.free?'<span class="cnt free">不限次</span>':'<span class="cnt">× '+x.n+' <i>'+x.u+'</i></span>')
+      +'</div>';
+  }
+  document.getElementById('msBenefits').innerHTML=h;
+  document.getElementById('msCtaPrice').textContent='¥'+fmt(TIERS[active].price);
+}
+function render(){
+  var ch='';
+  for(var i=0;i<TIERS.length;i++){
+    var t=TIERS[i];
+    ch+='<article class="ms-card '+t.grad+(i===active?' on':'')+'" data-idx="'+i+'" role="button" tabindex="0" aria-pressed="'+(i===active)+'" aria-label="'+t.name+'，价格 '+fmt(t.price)+' 元">'
+      +'<span class="ms-card-brand"><svg viewBox="0 0 24 24"><path d="M12 3.2l1.9 5.4 5.4 1.9-5.4 1.9L12 17.8l-1.9-5.4-5.4-1.9 5.4-1.9Z"/></svg>OXYGEN SLEEP</span>'
+      +'<span class="ms-card-badge">'+t.badge+'</span>'
+      +'<div class="ms-card-name">'+t.name+'</div>'
+      +'<div class="ms-card-bot"><span class="ms-card-days">有效期 '+t.days+' 天</span><span class="ms-card-price"><i>¥</i>'+fmt(t.price)+'</span></div>'
+      +'</article>';
+  }
+  document.getElementById('msCards').innerHTML=ch;
+  renderBenefits();
+}
+function apply(i){active=i;render()}
+function applyNoScroll(i){
+  if(i===active)return;
+  active=i;
+  var cards=document.querySelectorAll('.ms-card');
+  for(var c=0;c<cards.length;c++){cards[c].classList.toggle('on',c===i);cards[c].setAttribute('aria-pressed',String(c===i))}
+  renderBenefits();
+}
+function scrollToIdx(i){
+  var box=document.getElementById('msCards');
+  if(box.scrollTo){box.scrollTo({left:i*CARD_W,behavior:'smooth'})}else{box.scrollLeft=i*CARD_W}
+}
+document.getElementById('msCards').addEventListener('click',function(e){
+  var card=e.target.closest('.ms-card');
+  if(!card)return;
+  var i=Number(card.getAttribute('data-idx'));
+  apply(i);scrollToIdx(i);
+});
+document.getElementById('msCards').addEventListener('keydown',function(e){
+  var card=e.target.closest('.ms-card');
+  if(!card)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();var i=Number(card.getAttribute('data-idx'));apply(i);scrollToIdx(i)}
+});
+var _syncT=null;
+document.getElementById('msCards').addEventListener('scroll',function(){
+  clearTimeout(_syncT);
+  _syncT=setTimeout(function(){
+    var box=document.getElementById('msCards');
+    var i=Math.round(box.scrollLeft/CARD_W);
+    if(i<0)i=0;if(i>TIERS.length-1)i=TIERS.length-1;
+    applyNoScroll(i);
+  },140);
+});
+document.getElementById('msCta').addEventListener('click',function(){toast('支付流程演示版暂未开放')});
+document.getElementById('msAgree').addEventListener('click',function(){toast('会员协议页建设中')});
+render();
+</script>
+</body>
+</html>
